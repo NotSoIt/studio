@@ -20,11 +20,12 @@ export type NaturalLanguageMealInput = z.infer<typeof NaturalLanguageMealInputSc
 const FoodItemSchema = z.object({
   foodName: z.string().describe('The name of the food item.'),
   estimatedQuantity: z.string().describe('The estimated quantity or portion size of the food item.'),
+  weightGrams: z.number().optional().describe('The weight in grams if explicitly mentioned or clearly implied (e.g., "200g of chicken").'),
 });
 
 // Output Schema
 const NaturalLanguageMealOutputSchema = z.object({
-  parsedItems: z.array(FoodItemSchema).describe('An array of parsed food items with their estimated quantities.'),
+  parsedItems: z.array(FoodItemSchema).describe('An array of parsed food items with their estimated quantities and optional weight in grams.'),
 });
 export type NaturalLanguageMealOutput = z.infer<typeof NaturalLanguageMealOutputSchema>;
 
@@ -46,12 +47,14 @@ const mealParserPrompt = ai.definePrompt({
   output: {schema: NaturalLanguageMealOutputSchema},
   prompt: `You are an expert in nutritional data analysis. Your task is to accurately parse a natural language meal description into a structured JSON format.
 
-Identify each distinct food item mentioned in the description along with its estimated quantity or portion size. The estimated quantity should capture how the user described it (e.g., "medium bowl", "handful", "splash", "1 cup").
+Identify each distinct food item mentioned in the description along with its estimated quantity or portion size. 
+- The 'estimatedQuantity' should capture how the user described it (e.g., "medium bowl", "handful", "splash", "1 cup").
+- If the user explicitly mentions a weight in grams (e.g., "200g", "two hundred grams"), extract it into 'weightGrams'.
 
-Output your response as a JSON object with a single key 'parsedItems', which contains an array of objects. Each object in this array must have two keys: 'foodName' for the identified food item and 'estimatedQuantity' for its associated quantity description.
+Output your response as a JSON object with a single key 'parsedItems', which contains an array of objects.
 
 Example:
-Input: "I had a medium bowl of oatmeal with a handful of blueberries and a splash of almond milk."
+Input: "I had a medium bowl of oatmeal and 150g of blueberries."
 Output:
 {
   "parsedItems": [
@@ -61,11 +64,8 @@ Output:
     },
     {
       "foodName": "blueberries",
-      "estimatedQuantity": "handful"
-    },
-    {
-      "foodName": "almond milk",
-      "estimatedQuantity": "splash"
+      "estimatedQuantity": "150g",
+      "weightGrams": 150
     }
   ]
 }

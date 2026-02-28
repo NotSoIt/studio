@@ -5,7 +5,7 @@ import { FoodEntry } from "@/app/lib/nutrition-utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Check, Edit2, Trash2, X } from "lucide-react";
+import { Check, Edit2, Trash2, X, Weight } from "lucide-react";
 
 interface MealEntryItemProps {
   entry: FoodEntry;
@@ -26,7 +26,7 @@ export function MealEntryItem({ entry, onUpdate, onDelete }: MealEntryItemProps)
     return (
       <Card className="shadow-sm border-accent/20 bg-accent/5 overflow-hidden">
         <CardContent className="p-4 space-y-3">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div className="space-y-1">
               <label className="text-[10px] font-bold text-muted-foreground uppercase">Food Name</label>
               <Input 
@@ -41,6 +41,16 @@ export function MealEntryItem({ entry, onUpdate, onDelete }: MealEntryItemProps)
                 value={editedEntry.quantity} 
                 onChange={(e) => setEditedEntry({...editedEntry, quantity: e.target.value})}
                 className="h-8 text-sm"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-muted-foreground uppercase">Weight (g)</label>
+              <Input 
+                type="number"
+                value={editedEntry.weightGrams || ""} 
+                onChange={(e) => setEditedEntry({...editedEntry, weightGrams: Number(e.target.value) || undefined})}
+                className="h-8 text-sm"
+                placeholder="Optional"
               />
             </div>
           </div>
@@ -99,7 +109,15 @@ export function MealEntryItem({ entry, onUpdate, onDelete }: MealEntryItemProps)
     <Card className="shadow-sm hover:shadow-md transition-shadow group border-none bg-white">
       <CardContent className="p-4 flex items-center justify-between">
         <div className="flex flex-col">
-          <span className="font-bold text-foreground capitalize">{entry.name}</span>
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-foreground capitalize">{entry.name}</span>
+            {entry.weightGrams && (
+              <span className="inline-flex items-center gap-1 text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-bold">
+                <Weight className="h-2.5 w-2.5" />
+                {entry.weightGrams}g
+              </span>
+            )}
+          </div>
           <span className="text-xs text-muted-foreground italic">{entry.quantity}</span>
           <div className="flex gap-2 mt-1">
             <span className="text-[10px] font-medium px-1.5 py-0.5 bg-muted rounded text-muted-foreground">{entry.protein}g P</span>

@@ -19,6 +19,7 @@ export interface FoodEntry extends MacroNutrients {
   id: string;
   name: string;
   quantity: string;
+  weightGrams?: number;
   timestamp: number;
 }
 
@@ -33,12 +34,11 @@ export function calculateDailyBudget(bmr: number, activityLevel: number = 1.2): 
   return Math.round(bmr * activityLevel);
 }
 
-// Mock function to "estimate" nutrition based on food name/quantity
-// In a real app, this would query a database like USDA or Nutritionix
-export function estimateNutrition(name: string, quantity: string): MacroNutrients {
+// Mock function to "estimate" nutrition based on food name/quantity/grams
+export function estimateNutrition(name: string, quantity: string, weightGrams?: number): MacroNutrients {
   const lowercaseName = name.toLowerCase();
   
-  // Very crude heuristic for demo purposes
+  // Base values (per 100g equivalent or standard portion)
   let baseCalories = 150;
   let protein = 5;
   let carbs = 20;
@@ -60,12 +60,19 @@ export function estimateNutrition(name: string, quantity: string): MacroNutrient
     baseCalories = 285; protein = 12; carbs = 36; fats = 10;
   }
 
-  // Multiply by quantity factor (very rough)
+  // Factor calculation
   let factor = 1;
-  const q = quantity.toLowerCase();
-  if (q.includes('large') || q.includes('big') || q.includes('bowl')) factor = 1.5;
-  if (q.includes('small') || q.includes('handful') || q.includes('splash')) factor = 0.5;
-  if (q.includes('cup')) factor = 1.2;
+
+  // If we have explicit grams, use them as the primary factor (assuming base is per 100g)
+  if (weightGrams && weightGrams > 0) {
+    factor = weightGrams / 100;
+  } else {
+    // Fallback to descriptive quantity factor
+    const q = quantity.toLowerCase();
+    if (q.includes('large') || q.includes('big') || q.includes('bowl')) factor = 1.5;
+    if (q.includes('small') || q.includes('handful') || q.includes('splash')) factor = 0.5;
+    if (q.includes('cup')) factor = 1.2;
+  }
 
   return {
     calories: Math.round(baseCalories * factor),

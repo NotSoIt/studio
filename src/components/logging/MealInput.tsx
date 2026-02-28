@@ -22,11 +22,12 @@ export function MealInput({ onItemsParsed }: MealInputProps) {
     try {
       const result = await parseNaturalLanguageMeal({ mealDescription: description });
       const newEntries: FoodEntry[] = result.parsedItems.map((item) => {
-        const nutrition = estimateNutrition(item.foodName, item.estimatedQuantity);
+        const nutrition = estimateNutrition(item.foodName, item.estimatedQuantity, item.weightGrams);
         return {
           id: Math.random().toString(36).substr(2, 9),
           name: item.foodName,
           quantity: item.estimatedQuantity,
+          weightGrams: item.weightGrams,
           timestamp: Date.now(),
           ...nutrition
         };
@@ -46,7 +47,7 @@ export function MealInput({ onItemsParsed }: MealInputProps) {
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="I had a medium bowl of oatmeal with blueberries..."
+          placeholder="I had 200g of chicken breast and a cup of rice..."
           className="min-h-[100px] pr-12 text-base rounded-2xl border-none shadow-sm focus-visible:ring-accent bg-white/80 backdrop-blur-sm"
         />
         <div className="absolute top-2 right-2 text-primary opacity-50">
@@ -55,7 +56,7 @@ export function MealInput({ onItemsParsed }: MealInputProps) {
       </div>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] text-muted-foreground italic px-1">
-          * Values are AI-estimated.
+          * Values are AI-estimated based on portion or weight.
         </p>
         <Button 
           onClick={handleParse} 

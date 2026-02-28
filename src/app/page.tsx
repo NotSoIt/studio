@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -6,9 +7,8 @@ import { NutrientRing } from "@/components/dashboard/NutrientRing";
 import { MacroBreakdown } from "@/components/dashboard/MacroBreakdown";
 import { MealInput } from "@/components/logging/MealInput";
 import { MealEntryItem } from "@/components/logging/MealEntryItem";
-import { Settings, Plus, LayoutDashboard, History, Salad, Trophy } from "lucide-react";
+import { Settings, LayoutDashboard, History, Salad, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -149,30 +149,36 @@ export default function Home() {
           </div>
         </header>
 
-        {/* Top Summary Card */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white p-6 rounded-[2rem] shadow-sm flex flex-col items-center">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">Calorie Progress</h2>
-            <NutrientRing current={totals.calories} total={budget} />
+        {/* Top Summary Cards */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <div className="bg-white p-8 rounded-[2rem] shadow-sm flex flex-col items-center justify-between h-full border border-border/50">
+            <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-6">Calorie Progress</h2>
+            <div className="w-full max-w-[220px] mx-auto">
+              <NutrientRing current={totals.calories} total={budget} />
+            </div>
           </div>
-          <div className="bg-white p-8 rounded-[2rem] shadow-sm flex flex-col justify-center gap-6">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Macro Breakdown</h2>
-            <MacroBreakdown 
-              protein={totals.protein} 
-              carbs={totals.carbs} 
-              fats={totals.fats} 
-              targets={targets} 
-            />
-            <div className="flex gap-4 pt-2">
-              <div className="flex-1 bg-accent/10 p-4 rounded-2xl">
-                <span className="block text-[10px] font-bold text-accent-foreground/60 uppercase">Protein %</span>
-                <span className="text-xl font-headline font-bold text-primary">
+          
+          <div className="bg-white p-8 rounded-[2rem] shadow-sm flex flex-col justify-between h-full gap-8 border border-border/50">
+            <div>
+              <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-6">Macro Breakdown</h2>
+              <MacroBreakdown 
+                protein={totals.protein} 
+                carbs={totals.carbs} 
+                fats={totals.fats} 
+                targets={targets} 
+              />
+            </div>
+            
+            <div className="flex gap-4">
+              <div className="flex-1 bg-primary/5 p-4 rounded-2xl border border-primary/10">
+                <span className="block text-[10px] font-bold text-primary/60 uppercase tracking-wider mb-1">Protein %</span>
+                <span className="text-2xl font-headline font-bold text-primary">
                   {totals.calories ? Math.round((totals.protein * 4 / totals.calories) * 100) : 0}%
                 </span>
               </div>
-              <div className="flex-1 bg-chart-3/10 p-4 rounded-2xl">
-                <span className="block text-[10px] font-bold text-muted-foreground uppercase">Carbs %</span>
-                <span className="text-xl font-headline font-bold text-chart-3">
+              <div className="flex-1 bg-chart-3/5 p-4 rounded-2xl border border-chart-3/10">
+                <span className="block text-[10px] font-bold text-chart-3/60 uppercase tracking-wider mb-1">Carbs %</span>
+                <span className="text-2xl font-headline font-bold text-chart-3">
                   {totals.calories ? Math.round((totals.carbs * 4 / totals.calories) * 100) : 0}%
                 </span>
               </div>
@@ -182,8 +188,8 @@ export default function Home() {
 
         {/* Input Box */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-1 bg-primary rounded-full" />
+          <div className="flex items-center gap-3">
+            <div className="h-6 w-1 bg-primary rounded-full" />
             <h2 className="text-lg font-headline font-bold">Log Your Meal</h2>
           </div>
           <MealInput onItemsParsed={addParsedEntries} />
@@ -192,16 +198,18 @@ export default function Home() {
         {/* Entries List */}
         <section className="space-y-4 pb-12">
            <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-1 bg-primary rounded-full" />
+            <div className="flex items-center gap-3">
+              <div className="h-6 w-1 bg-primary rounded-full" />
               <h2 className="text-lg font-headline font-bold">Today's Entries</h2>
             </div>
-            <span className="text-xs font-bold text-muted-foreground px-3 py-1 bg-white rounded-full shadow-sm">{meals.length} items</span>
+            <span className="text-[10px] font-bold text-muted-foreground px-3 py-1 bg-white border border-border/50 rounded-full shadow-sm uppercase tracking-wider">
+              {meals.length} items
+            </span>
           </div>
           
           {meals.length === 0 ? (
             <div className="bg-white/40 border-2 border-dashed border-muted p-12 rounded-[2rem] text-center space-y-2">
-              <div className="bg-white h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 text-muted-foreground">
+              <div className="bg-white h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 text-muted-foreground border border-border/50 shadow-sm">
                 <Salad className="h-8 w-8 opacity-20" />
               </div>
               <p className="text-muted-foreground font-medium">No meals logged today.</p>
